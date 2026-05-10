@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>学科知识整合智能体</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">AI</div>
+          <div>
+            <strong>学科整合智能体</strong>
+            <span>RAGFlow Core</span>
+          </div>
+        </div>
+        <nav class="nav">
+          <button data-view="ingest" class="active"><i data-lucide="upload-cloud"></i><span>教材解析</span></button>
+          <button data-view="graph"><i data-lucide="network"></i><span>知识图谱</span></button>
+          <button data-view="merge"><i data-lucide="git-merge"></i><span>跨书整合</span></button>
+          <button data-view="rag"><i data-lucide="message-square-quote"></i><span>精准问答</span></button>
+          <button data-view="report"><i data-lucide="file-text"></i><span>报告文档</span></button>
+        </nav>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <h1>教材知识整合工作台</h1>
+            <p id="statusText">正在读取索引状态</p>
+          </div>
+          <div class="metrics">
+            <div><span id="docCount">0</span><small>教材</small></div>
+            <div><span id="chunkCount">0</span><small>知识块</small></div>
+            <div><span id="nodeCount">0</span><small>节点</small></div>
+          </div>
+        </header>
+
+        <section id="view-ingest" class="view active">
+          <div class="two-col">
+            <section class="panel upload-panel">
+              <div class="panel-head">
+                <h2>多格式教材加载与解析</h2>
+                <button id="refreshStatusBtn" class="icon-btn" title="刷新状态"><i data-lucide="refresh-cw"></i></button>
+              </div>
+              <label id="dropZone" class="drop-zone">
+                <input id="fileInput" type="file" multiple accept=".pdf,.md,.txt,.docx,.xlsx,.xls" />
+                <i data-lucide="folder-up"></i>
+                <strong>拖入教材文件</strong>
+                <span>PDF / Markdown / TXT / Word / Excel</span>
+              </label>
+              <div id="fileList" class="file-list"></div>
+              <div class="actions">
+                <button id="uploadIndexBtn" class="primary"><i data-lucide="play"></i><span>上传并建立索引</span></button>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <h2>本机路径索引</h2>
+              </div>
+              <textarea id="pathInput" rows="7">C:\Users\LEN\Desktop\第一届AI全栈黑客松赛题.pdf</textarea>
+              <div class="actions">
+                <button id="pathIndexBtn"><i data-lucide="hard-drive-upload"></i><span>按路径索引</span></button>
+              </div>
+              <div class="progress-wrap" id="indexProgressWrap">
+                <div class="progress-head">
+                  <span id="indexProgressLabel">0 / ? 页</span>
+                  <strong id="indexProgressPercent">0%</strong>
+                </div>
+                <div class="progress-track">
+                  <div id="indexProgressBar"></div>
+                </div>
+              </div>
+              <div class="status-box" id="indexLog">等待操作</div>
+            </section>
+          </div>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h2>解析状态</h2>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>文件名</th><th>格式</th><th>大小</th><th>解析状态</th><th>Chunk</th><th>操作</th></tr>
+                </thead>
+                <tbody id="documentsTable"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section id="view-graph" class="view">
+          <div class="split">
+            <section class="panel graph-panel">
+              <div class="panel-head">
+                <h2>单本教材知识图谱与交互</h2>
+                <div class="segmented">
+                  <button class="active" data-graph-mode="force">力导向图</button>
+                  <button data-graph-mode="tree">树状视图</button>
+                </div>
+              </div>
+              <div id="graphCanvas"></div>
+            </section>
+            <aside class="panel inspector">
+              <h2>节点详情</h2>
+              <div id="nodeDetail" class="empty">选择图谱节点</div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="view-merge" class="view">
+          <div class="two-col">
+            <section class="panel">
+              <div class="panel-head">
+                <h2>跨教材知识图谱整合</h2>
+                <button id="runIntegrationBtn"><i data-lucide="combine"></i><span>生成整合决策</span></button>
+              </div>
+              <div class="stat-grid">
+                <div><span id="beforeNodes">0</span><small>整合前节点</small></div>
+                <div><span id="afterNodes">0</span><small>整合后节点</small></div>
+                <div><span id="reductionRatio">0%</span><small>节点压缩率</small></div>
+              </div>
+              <div class="table-wrap compact">
+                <table>
+                  <thead><tr><th>动作</th><th>置信度</th><th>理由</th></tr></thead>
+                  <tbody id="decisionTable"></tbody>
+                </table>
+              </div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <h2>内容压缩</h2>
+                <button id="runCompressionBtn"><i data-lucide="file-archive"></i><span>生成精华版</span></button>
+              </div>
+              <div class="stat-grid">
+                <div><span id="originalChars">0</span><small>原始字符</small></div>
+                <div><span id="compressedChars">0</span><small>精华字符</small></div>
+                <div><span id="actualRatio">0%</span><small>压缩比</small></div>
+              </div>
+              <pre id="compressionPreview" class="markdown-preview"></pre>
+            </section>
+          </div>
+          <section class="panel">
+            <div class="panel-head">
+              <h2>教师多轮反馈</h2>
+            </div>
+            <div id="teacherLog" class="chat-log"></div>
+            <form id="teacherForm" class="chat-form">
+              <input id="teacherInput" placeholder="例如：提交要求相关节点必须保留，P2 技术报告可以单独成组" />
+              <button class="primary"><i data-lucide="send"></i><span>发送</span></button>
+            </form>
+          </section>
+        </section>
+
+        <section id="view-rag" class="view">
+          <section class="panel rag-panel">
+            <div class="panel-head">
+              <h2>RAG 精准问答</h2>
+              <span id="citationBadge" class="badge">引用待校验</span>
+            </div>
+            <form id="queryForm" class="query-form">
+              <input id="questionInput" value="这份赛题的提交要求是什么？" />
+              <button class="primary"><i data-lucide="search"></i><span>检索回答</span></button>
+            </form>
+            <article id="answerBox" class="answer-box">等待提问</article>
+            <div class="citations" id="citations"></div>
+          </section>
+        </section>
+
+        <section id="view-report" class="view">
+          <div class="two-col">
+            <section class="panel">
+              <div class="panel-head">
+                <h2>整合报告</h2>
+                <button id="generateReportBtn"><i data-lucide="download"></i><span>生成报告</span></button>
+              </div>
+              <pre id="reportPreview" class="markdown-preview tall"></pre>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Agent 架构说明</h2>
+              </div>
+              <pre id="architecturePreview" class="markdown-preview tall"></pre>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
